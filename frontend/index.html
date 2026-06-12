@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Matemática divertida</title>
+  <style>
+    :root {
+      --morado: #6d5dfc;
+      --celeste: #46c9f7;
+      --verde: #20bf6b;
+      --rojo: #eb3b5a;
+      --amarillo: #fed330;
+      --fondo: #f6fbff;
+      --texto: #243042;
+      --borde: #dfe9ff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
+      color: var(--texto);
+      background:
+        radial-gradient(circle at top left, #dff7ff, transparent 35%),
+        radial-gradient(circle at bottom right, #fff2b7, transparent 35%),
+        var(--fondo);
+    }
+
+    header {
+      padding: 16px 12px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, var(--morado), var(--celeste));
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 8px 24px rgba(44, 62, 80, 0.18);
+    }
+
+    header h1 { margin: 0 0 4px; font-size: clamp(22px, 4vw, 40px); }
+    header p { margin: 0; font-size: clamp(13px, 2vw, 17px); }
+
+    main {
+      width: min(1180px, 96vw);
+      margin: 16px auto 42px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.94);
+      border: 3px solid rgba(109,93,252,0.12);
+      border-radius: 26px;
+      padding: clamp(12px, 2vw, 20px);
+      box-shadow: 0 12px 35px rgba(44, 62, 80, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .login-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      align-items: end;
+    }
+
+    label { font-weight: 900; display: block; margin-bottom: 8px; }
+
+    input {
+      width: 100%;
+      border: 3px solid var(--borde);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 17px;
+      outline: none;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    input:focus { border-color: var(--morado); box-shadow: 0 0 0 4px rgba(109,93,252,0.13); }
+    input:disabled { background: #eef2f7; color: #687386; }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--morado), var(--celeste));
+      box-shadow: 0 8px 18px rgba(109,93,252,0.25);
+      transition: 0.2s;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-2px) scale(1.01); }
+    button:disabled { cursor: not-allowed; opacity: 0.65; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .topbar h2 { margin: 0 0 4px; font-size: clamp(17px, 3vw, 27px); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      background: #fff7cc;
+      border: 2px solid #ffe066;
+      white-space: nowrap;
+    }
+
+    .progress-shell {
+      height: 15px;
+      background: #e9eff8;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    #progressBar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--verde), var(--celeste));
+      transition: width 0.35s;
+    }
+
+    .small { font-size: 14px; color: #5d6d7e; }
+
+    .book-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .tip {
+      font-weight: 900;
+      color: #52627a;
+      background: rgba(238,250,255,0.9);
+      border: 2px solid #cdefff;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .book-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+
+    .book-page {
+      position: relative;
+      width: min(980px, 100%);
+      min-width: 360px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #dff2ff;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+      background: white;
+      aspect-ratio: 1020 / 1320;
+    }
+
+    .book-page img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: white;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .answers-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .answer-spot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.78);
+      border: 1.5px solid rgba(109,93,252,0.18);
+      box-shadow: 0 3px 8px rgba(44,62,80,0.08);
+      pointer-events: auto;
+      max-width: 190px;
+    }
+
+    .question-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: clamp(60px, 7vw, 94px);
+      max-width: 106px;
+      min-height: clamp(24px, 3.4vw, 34px);
+      padding: 1px 4px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.40);
+      color: #152033;
+      font-size: clamp(12px, 1.55vw, 16px);
+      font-weight: 1000;
+      line-height: 1.05;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .answer-spot.correct { background: rgba(239,255,246,0.95); border-color: rgba(32,191,107,0.8); }
+    .answer-spot.wrong { background: rgba(255,243,245,0.95); border-color: rgba(235,59,90,0.7); }
+
+    .answer-spot input {
+      width: clamp(34px, 4.5vw, 52px);
+      height: clamp(28px, 3.5vw, 38px);
+      padding: 2px 4px;
+      border-width: 2px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: clamp(14px, 2.1vw, 20px);
+      font-weight: 1000;
+      appearance: textfield;
+    }
+
+    .answer-spot input::-webkit-outer-spin-button,
+    .answer-spot input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .answer-spot button {
+      min-width: clamp(30px, 4.7vw, 62px);
+      height: clamp(28px, 3.5vw, 38px);
+      padding: 3px 7px;
+      border-radius: 10px;
+      font-size: clamp(11px, 1.45vw, 13px);
+      box-shadow: none;
+    }
+
+    .answer-spot .state {
+      min-width: 18px;
+      text-align: center;
+      font-size: clamp(14px, 2vw, 20px);
+      font-weight: 1000;
+    }
+
+    .page-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .final-card {
+      text-align: center;
+      background: linear-gradient(135deg, #fff, #eefaff);
+    }
+
+    .score {
+      font-size: clamp(42px, 10vw, 88px);
+      line-height: 1;
+      font-weight: 1000;
+      color: var(--morado);
+      margin: 15px 0;
+    }
+
+    @media (max-width: 720px) {
+      main { width: 98vw; margin-top: 10px; }
+      .card { border-radius: 20px; padding: 9px; }
+      .book-page { border-width: 2px; border-radius: 15px; }
+      .answer-spot { gap: 2px; padding: 2px; border-radius: 9px; }
+      .question-label { min-width: 54px; max-width: 82px; font-size: 11px; padding: 1px 3px; }
+      .answer-spot button .full-text { display: none; }
+      .answer-spot button::after { content: "💾"; }
+      .tip { font-size: 12px; padding: 7px; }
+      .page-nav button { flex: 1; }
+    }
+
+    @media (max-width: 430px) {
+      header { padding: 12px 8px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+      .topbar { gap: 6px; }
+      .badge { font-size: 12px; padding: 6px 9px; }
+      .book-page { min-width: 420px; }
+      .book-scroll { border-radius: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌟 Matemática divertida</h1>
+    <p>Responde directo sobre la página del libro</p>
+  </header>
+
+  <main>
+    <section id="loginCard" class="card">
+      <h2>👋 Primero escribe tu nombre</h2>
+      <div class="login-grid">
+        <div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" placeholder="Ejemplo: Ana" autocomplete="given-name" />
+        </div>
+        <div>
+          <label for="apellido">Apellido</label>
+          <input id="apellido" placeholder="Ejemplo: López" autocomplete="family-name" />
+        </div>
+        <button id="startBtn">🚀 Empezar</button>
+      </div>
+    </section>
+
+    <section id="appCard" class="card hidden">
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Página</h2>
+          <div id="studentName" class="small"></div>
+        </div>
+        <div class="badge" id="pageBadge">📘 Página 1/6</div>
+      </div>
+
+      <div class="progress-shell"><div id="progressBar"></div></div>
+      <div class="small" id="progressText">0 ejercicios guardados</div>
+
+      <div class="book-tools">
+        <div class="tip">💡 Llena los cuadritos sobre el libro y toca guardar. En celular puedes deslizar la página.</div>
+      </div>
+
+      <div class="book-scroll">
+        <div class="book-page" id="bookPage">
+          <img id="pageImg" alt="Página del libro" />
+          <div id="answersLayer" class="answers-layer"></div>
+        </div>
+      </div>
+
+      <div class="page-nav">
+        <button id="prevBtn">⬅️ Página anterior</button>
+        <button id="nextBtn">Siguiente página ➡️</button>
+      </div>
+    </section>
+
+    <section id="finalCard" class="card final-card hidden">
+      <h2>🎉 ¡Terminaste las 6 páginas!</h2>
+      <p>Este es tu promedio basado en todos los ejercicios resueltos:</p>
+      <div id="score" class="score">0%</div>
+      <p id="scoreDetail"></p>
+      <button onclick="window.location.reload()">Hacer otro intento con otro estudiante</button>
+    </section>
+  </main>
+
+  <script>
+    const API = window.location.origin;
+    let estudiante = null;
+    let paginas = [];
+    let paginaActual = 0;
+    let respuestasGuardadas = new Map();
+
+    const $ = (id) => document.getElementById(id);
+
+    const layoutPaginas = {
+      50: makePage50(),
+      51: makePage51(),
+      52: makeGridLayout(),
+      53: makeGridLayout(),
+      54: makeGridLayout(),
+      55: makeGridLayout(),
+    };
+
+    function makePage50() {
+      const spots = [
+        { x: 21, y: 25.8 }, { x: 68, y: 25.8 },
+        ...gridSpots([22, 52.5, 82], [32.5, 38.8, 45.0, 51.2]),
+        ...gridSpots([22, 52.5, 82], [59.7, 66.0, 72.2, 78.5, 84.8, 91.0]),
+      ];
+      return spots;
+    }
+
+    function makePage51() {
+      const spots = [
+        { x: 17.8, y: 29.4 }, { x: 61, y: 29.4 },
+        ...gridSpots([18, 49.5, 80.8], [36.2, 42.5, 48.6, 54.8]),
+        ...gridSpots([18, 49.5, 80.8], [61.2, 67.4, 73.6, 79.8, 86.0, 92.2]),
+      ];
+      return spots;
+    }
+
+    function makeGridLayout() {
+      return gridSpots([19.5, 51.5, 84], [25.7, 42.0, 58.3, 74.7, 91.0]);
+    }
+
+    function gridSpots(xs, ys) {
+      const out = [];
+      ys.forEach((y) => xs.forEach((x) => out.push({ x, y })));
+      return out;
+    }
+
+    $("startBtn").addEventListener("click", iniciar);
+    $("prevBtn").addEventListener("click", () => cambiarPagina(-1));
+    $("nextBtn").addEventListener("click", () => cambiarPagina(1));
+
+    async function iniciar() {
+      const nombre = $("nombre").value.trim();
+      const apellido = $("apellido").value.trim();
+
+      if (!nombre || !apellido) {
+        alert("Escribe nombre y apellido para iniciar.");
+        return;
+      }
+
+      $("startBtn").disabled = true;
+      $("startBtn").textContent = "Guardando...";
+
+      try {
+        const reg = await fetch(`${API}/api/estudiantes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre, apellido }),
+        });
+        const regData = await reg.json();
+        if (!reg.ok) throw new Error(regData.mensaje || "No se pudo registrar");
+
+        estudiante = regData.estudiante;
+        const resPaginas = await fetch(`${API}/api/paginas`);
+        paginas = await resPaginas.json();
+
+        await cargarProgreso();
+        $("loginCard").classList.add("hidden");
+        $("appCard").classList.remove("hidden");
+        $("studentName").textContent = `Estudiante: ${estudiante.nombre} ${estudiante.apellido} | ID: ${estudiante.id}`;
+        renderPagina();
+      } catch (error) {
+        alert("Error: " + error.message);
+      } finally {
+        $("startBtn").disabled = false;
+        $("startBtn").textContent = "🚀 Empezar";
+      }
+    }
+
+    async function cargarProgreso() {
+      const res = await fetch(`${API}/api/estudiantes/${estudiante.id}/progreso`);
+      const data = await res.json();
+      respuestasGuardadas = new Map();
+      if (Array.isArray(data.respuestas)) {
+        data.respuestas.forEach((respuesta) => respuestasGuardadas.set(respuesta.pregunta_key, respuesta));
+      }
+    }
+
+    function renderPagina() {
+      const pagina = paginas[paginaActual];
+      $("pageTitle").textContent = `${pagina.titulo} - PDF ${pagina.paginaPdf} / libro ${pagina.paginaLibro}`;
+      $("pageBadge").textContent = `📘 Página ${paginaActual + 1}/${paginas.length}`;
+      $("pageImg").src = pagina.imagen;
+      renderRespuestasSobreLibro(pagina);
+      $("prevBtn").disabled = paginaActual === 0;
+      $("nextBtn").textContent = paginaActual === paginas.length - 1 ? "Finalizar 🏁" : "Siguiente página ➡️";
+      actualizarBarra();
+    }
+
+    function renderRespuestasSobreLibro(pagina) {
+      const layer = $("answersLayer");
+      layer.innerHTML = "";
+      const spots = layoutPaginas[pagina.paginaPdf] || makeGridLayout();
+
+      pagina.ejercicios.forEach((ejercicio, index) => {
+        const spot = spots[index] || { x: 50, y: 50 };
+        const guardada = respuestasGuardadas.get(ejercicio.key);
+        const div = document.createElement("div");
+        div.className = "answer-spot" + (guardada ? (Number(guardada.correcta) === 1 ? " correct" : " wrong") : "");
+        div.style.left = `${spot.x}%`;
+        div.style.top = `${spot.y}%`;
+        div.title = ejercicio.pregunta;
+        div.dataset.key = ejercicio.key;
+
+        const pregunta = document.createElement("span");
+        pregunta.className = "question-label";
+        pregunta.textContent = limpiarPregunta(ejercicio.pregunta);
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.placeholder = "";
+        input.value = guardada ? guardada.respuesta : "";
+        input.disabled = Boolean(guardada);
+        input.setAttribute("aria-label", ejercicio.pregunta);
+
+        const button = document.createElement("button");
+        button.innerHTML = `<span class="full-text">${guardada ? "Listo" : "Guardar"}</span>`;
+        button.disabled = Boolean(guardada);
+
+        const state = document.createElement("span");
+        state.className = "state";
+        state.textContent = guardada ? (Number(guardada.correcta) === 1 ? "✅" : "🔒") : "";
+
+        div.appendChild(pregunta);
+        div.appendChild(input);
+        div.appendChild(button);
+        div.appendChild(state);
+        layer.appendChild(div);
+
+        if (!guardada) {
+          button.addEventListener("click", () => guardarRespuesta(pagina, ejercicio, div));
+          input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") guardarRespuesta(pagina, ejercicio, div);
+          });
+        }
+      });
+    }
+
+    function limpiarPregunta(texto) {
+      return String(texto || "")
+        .replace(/Flores:/i, "")
+        .replace(/Guineos:/i, "")
+        .replace(/Estrellas:/i, "")
+        .replace(/Lápices:/i, "")
+        .replace(/Lapices:/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function guardarRespuesta(pagina, ejercicio, contenedor) {
+      const input = contenedor.querySelector("input");
+      const boton = contenedor.querySelector("button");
+      const state = contenedor.querySelector(".state");
+
+      if (respuestasGuardadas.has(ejercicio.key)) return;
+      if (!input.value.trim()) {
+        alert("Escribe una respuesta antes de guardar.");
+        input.focus();
+        return;
+      }
+
+      boton.disabled = true;
+      boton.querySelector(".full-text").textContent = "Guardando...";
+
+      try {
+        const res = await fetch(`${API}/api/respuestas`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            estudiante_id: estudiante.id,
+            pagina_pdf: pagina.paginaPdf,
+            pregunta_key: ejercicio.key,
+            respuesta: Number(input.value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo guardar");
+
+        respuestasGuardadas.set(ejercicio.key, {
+          pregunta_key: ejercicio.key,
+          respuesta: Number(input.value),
+          correcta: data.correcta ? 1 : 0,
+        });
+        input.disabled = true;
+        boton.disabled = true;
+        boton.querySelector(".full-text").textContent = "Listo";
+        contenedor.classList.add(data.correcta ? "correct" : "wrong");
+        state.textContent = data.correcta ? "✅" : "🔒";
+        actualizarBarra();
+        enfocarSiguientePendiente(pagina, ejercicio.key);
+      } catch (error) {
+        alert(error.message);
+        await cargarProgreso();
+        renderPagina();
+      }
+    }
+
+    function enfocarSiguientePendiente(pagina, keyActual) {
+      const idx = pagina.ejercicios.findIndex((ej) => ej.key === keyActual);
+      const siguiente = pagina.ejercicios.find((ej, i) => i > idx && !respuestasGuardadas.has(ej.key));
+      if (!siguiente) return;
+      const nextBox = document.querySelector(`[data-key="${CSS.escape(siguiente.key)}"]`);
+      const nextInput = nextBox?.querySelector("input");
+      if (nextInput) setTimeout(() => nextInput.focus({ preventScroll: true }), 120);
+    }
+
+    function cambiarPagina(delta) {
+      const pagina = paginas[paginaActual];
+      const faltan = pagina.ejercicios.filter((ej) => !respuestasGuardadas.has(ej.key)).length;
+
+      if (delta > 0 && faltan > 0) {
+        alert(`Aún faltan ${faltan} ejercicios por guardar en esta página.`);
+        return;
+      }
+
+      if (paginaActual === paginas.length - 1 && delta > 0) {
+        finalizar();
+        return;
+      }
+
+      paginaActual += delta;
+      renderPagina();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function actualizarBarra() {
+      const total = paginas.reduce((acc, pagina) => acc + pagina.ejercicios.length, 0);
+      const guardadas = respuestasGuardadas.size;
+      const porcentaje = total ? Math.round((guardadas / total) * 100) : 0;
+      $("progressBar").style.width = `${porcentaje}%`;
+      $("progressText").textContent = `${guardadas} de ${total} ejercicios guardados (${porcentaje}%)`;
+    }
+
+    async function finalizar() {
+      const res = await fetch(`${API}/api/estudiantes/${estudiante.id}/promedio`);
+      const data = await res.json();
+      $("appCard").classList.add("hidden");
+      $("finalCard").classList.remove("hidden");
+      $("score").textContent = `${data.promedio}%`;
+      $("scoreDetail").textContent = `Correctas: ${data.correctas} de ${data.total}. Contestadas: ${data.contestadas}.`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
